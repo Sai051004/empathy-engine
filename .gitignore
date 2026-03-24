@@ -1,0 +1,29 @@
+# Environments
+venv/
+env/
+.env
+
+# Application Generated Files
+app/static/audio/*.mp3
+app/static/audio/*.wav
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest / Coverage
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# IDEs / Editor
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db

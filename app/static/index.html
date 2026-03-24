@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Empathy Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+            width: 95%;
+            max-width: 1400px;
+            margin: 40px auto;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-container { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Forms & Inputs */
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea { height: 140px; resize: none; line-height: 1.5; }
+
+        .sample-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .sample-chip {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 5px 12px;
+            color: var(--text-muted);
+            border-radius: 14px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sample-chip:hover {
+            background: rgba(255,255,255,0.15);
+            color: var(--text-main);
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Toggles */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background: var(--primary-gradient); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Button */
+        button {
+            padding: 16px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        button:disabled {
+            opacity: 0.7; cursor: not-allowed; transform: none;
+        }
+
+        .spinner {
+            width: 18px; height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Emotion Visuals */
+        .emotion-display {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .emoji-big {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+            transition: transform 0.3s;
+        }
+        .emotion-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: #334155;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin: 10px 0 5px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-gradient);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .intensity-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Breakdown List */
+        .breakdown-box {
+            margin-top: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 140px;
+            padding-right: 10px;
+        }
+        .sentence-item {
+            background: rgba(0,0,0,0.2);
+            border-left: 3px solid var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .sentence-emotion {
+            display: inline-block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            background: #334155;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+
+
+        /* Right Panel Output */
+        .audio-wrapper {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        audio {
+            width: 100%;
+            height: 40px;
+            border-radius: 8px;
+            outline: none;
+        }
+        
+        .status-box {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        .status-value {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .engine-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        #downloadBtn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 10px;
+        }
+        #downloadBtn:hover {
+            background: rgba(255,255,255,0.15);
+            box-shadow: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        /* Helpers */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Empathy Engine</h1>
+        <p>AI Text-to-Speech Architecture</p>
+    </header>
+
+    <div class="dashboard-container">
+        
+        <!-- PANEL 1: INPUT & SETTINGS -->
+        <div class="panel">
+            <h2>⚙️ Configuration</h2>
+            
+            <label>Voice Persona</label>
+            <select id="voicePersona">
+                <option value="persona_friendly">Friendly Assistant (Aria/Bella)</option>
+                <option value="persona_professional">Professional Agent (Guy/Adam)</option>
+                <option value="persona_empathetic">Empathetic Guide (Christopher/Antoni)</option>
+            </select>
+
+            <div class="toggle-group">
+                <label class="switch">
+                    <input type="checkbox" id="manualToggle">
+                    <span class="slider"></span>
+                </label>
+                <label style="margin:0; font-size: 0.9rem;">Override AI Emotion</label>
+            </div>
+
+            <div id="manualSelectBox" class="hidden">
+                <label>Force Emotion</label>
+                <select id="manualEmotion">
+                    <option value="happy">Happy</option>
+                    <option value="sad">Sad</option>
+                    <option value="angry">Angry</option>
+                    <option value="excited">Excited</option>
+                    <option value="concerned">Concerned</option>
+                    <option value="neutral">Neutral</option>
+                </select>
+            </div>
+
+            <label>Dialog Transcript</label>
+            <div class="sample-chips">
+                <span class="sample-chip" onclick="document.getElementById('textInput').value='I am absolutely thrilled about this incredible news. We did it!'">😊 Happy</span>
+                <span class="sample-chip" onclick="document.getElementById('textInput').value='This is completely unacceptable. I demand an explanation immediately.'">😠 Angry</span>
+                <span class="sample-chip" onclick="document.getElementById('textInput').value='I am so sorry to hear about your situation. Please let me know how I can help.'">😟 Concerned</span>
+                <span class="sample-chip" onclick="document.getElementById('textInput').value='The scheduled maintenance will occur tomorrow at 10:00 AM in the eastern timezone.'">😐 Neutral</span>
+            </div>
+            <textarea id="textInput" placeholder="I am absolutely thrilled about this incredible news. We did it!"></textarea>
+
+            <button id="generateBtn">
+                <div class="spinner" id="btnSpinner"></div>
+                <span id="btnText">Synthesize Speech</span>
+            </button>
+        </div>
+
+        <!-- PANEL 2: EMOTION INTELLIGENCE -->
+        <div class="panel">
+            <h2>🧠 Intelligence Core</h2>
+            
+            <div class="emotion-display">
+                <div class="emoji-big" id="uiEmoji">🤖</div>
+                <div class="emotion-name" id="uiEmotionName" style="color: var(--text-muted)">Awaiting Input</div>
+            </div>
+
+            <div class="intensity-label">
+                <span>Resonance Intensity</span>
+                <span id="uiIntensityVal">0.00</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="uiProgressBar"></div>
+            </div>
+
+            <div class="breakdown-box">
+                <label style="font-size: 0.75rem; border-bottom:1px solid var(--border-color); padding-bottom:5px;">Sentence Breakdown</label>
+                <div id="sentenceList">
+                    <div style="color: var(--text-muted); font-size: 0.85rem; padding: 10px 0;">No sentences processed yet.</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PANEL 3: OUTPUT & STATUS -->
+        <div class="panel">
+            <h2>🎙️ Output Stream</h2>
+            
+            <div class="audio-wrapper">
+                <audio id="audioPlayer" controls></audio>
+            </div>
+            
+            <a id="downloadLink" href="#" download="empathy_engine_audio.mp3" style="text-decoration:none;">
+                <button id="downloadBtn" disabled>💾 Download MP3</button>
+            </a>
+            
+            <button id="regenerateBtn" style="background:#334155; color:white; border:1px solid #475569;" disabled>🔄 Regenerate Audio</button>
+
+
+        </div>
+
+    </div>
+
+    <script>
+        const emojiMap = {
+            "happy": "😊",
+            "sad": "😢",
+            "angry": "😠",
+            "excited": "🤩",
+            "concerned": "😟",
+            "neutral": "😐"
+        };
+        
+        const colorMap = {
+            "happy": "#f59e0b",
+            "sad": "#3b82f6",
+            "angry": "#ef4444",
+            "excited": "#8b5cf6",
+            "concerned": "#10b981",
+            "neutral": "#94a3b8"
+        };
+
+        let lastAudioUrl = "";
+
+        // Toggle Manual Emotion
+        document.getElementById('manualToggle').addEventListener('change', (e) => {
+            document.getElementById('manualSelectBox').classList.toggle('hidden', !e.target.checked);
+        });
+
+        async function processAudio(forceRegenerate = false) {
+            const text = document.getElementById('textInput').value;
+            const voiceId = document.getElementById('voicePersona').value;
+            const useManual = document.getElementById('manualToggle').checked;
+            const manualEmotion = document.getElementById('manualEmotion').value;
+            
+            const btn = document.getElementById(forceRegenerate ? 'regenerateBtn' : 'generateBtn');
+            const spinner = document.getElementById('btnSpinner');
+            const btnText = document.getElementById('btnText');
+            
+            if (!text) return alert("Please enter dialog to synthesize.");
+            
+            // UI Loading state
+            btn.disabled = true;
+            if(!forceRegenerate) {
+                spinner.style.display = 'block';
+                btnText.innerText = 'Synthesizing...';
+            } else {
+                btn.innerText = 'Regenerating...';
+            }
+
+            const startTime = Date.now();
+
+            try {
+                // If force-regenerating, maybe append a random space at the end to break hash cache
+                const payloadText = forceRegenerate ? text + " " : text;
+                
+                const bodyPayload = { 
+                    text: payloadText.trim(), 
+                    voice_id: voiceId 
+                };
+                if (useManual) bodyPayload.manual_emotion = manualEmotion;
+
+                const response = await fetch('/speak', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyPayload)
+                });
+                
+                if (!response.ok) throw new Error(await response.text());
+                const data = await response.json();
+                
+                const pingTime = Date.now() - startTime;
+                
+                // Update Center Panel (Emotion)
+                const emo = data.emotion;
+                document.getElementById('uiEmoji').innerText = emojiMap[emo] || "🤖";
+                document.getElementById('uiEmotionName').innerText = emo;
+                document.getElementById('uiEmotionName').style.color = colorMap[emo];
+                
+                const intensityPercent = Math.round(data.intensity * 100);
+                document.getElementById('uiIntensityVal').innerText = data.intensity.toFixed(2);
+                document.getElementById('uiProgressBar').style.width = intensityPercent + '%';
+                document.getElementById('uiProgressBar').style.background = colorMap[emo];
+
+                // Update Sentence Breakdown
+                const sList = document.getElementById('sentenceList');
+                sList.innerHTML = '';
+                if(data.sentence_breakdown) {
+                    data.sentence_breakdown.forEach(b => {
+                        const scoreStr = (b.intensity * 100).toFixed(0) + '%';
+                        const el = document.createElement('div');
+                        el.className = 'sentence-item';
+                        el.style.borderLeftColor = colorMap[b.emotion] || colorMap.neutral;
+                        el.innerHTML = `
+                            <div>"${b.sentence}"</div>
+                            <span class="sentence-emotion" style="color:${colorMap[b.emotion]}">${b.emotion} (${scoreStr})</span>
+                        `;
+                        sList.appendChild(el);
+                    });
+                }
+
+
+                // Update Right Panel (Output)
+                lastAudioUrl = data.audio_url + "?t=" + new Date().getTime();
+                document.getElementById('audioPlayer').src = lastAudioUrl;
+                document.getElementById('audioPlayer').play();
+
+                document.getElementById('downloadBtn').disabled = false;
+                document.getElementById('downloadLink').href = data.audio_url;
+                document.getElementById('regenerateBtn').disabled = false;
+
+
+
+            } catch (err) {
+                alert("Error: " + err.message);
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                if(!forceRegenerate) {
+                    spinner.style.display = 'none';
+                    btnText.innerText = 'Synthesize Speech';
+                } else {
+                    btn.innerHTML = '🔄 Regenerate Audio';
+                }
+            }
+        }
+
+        document.getElementById('generateBtn').addEventListener('click', () => processAudio(false));
+        document.getElementById('regenerateBtn').addEventListener('click', () => processAudio(true));
+
+    </script>
+</body>
+</html>
